@@ -1,0 +1,6 @@
+interface:
+  display_name: "课程教材 PDF 出版规范"
+  short_description: "从已有课程稿源制作单讲、单章或整课教材 PDF，保留讲序与原版式。"
+  default_prompt: "请用 $pdf-textbook-publishing 把这份已定稿的课程按讲次合订为教材 PDF。"
+policy:
+  allow_implicit_invocation: true

@@ -1,0 +1,17 @@
+{
+  "title": "等可能与求和",
+  "series": "离散概率入门",
+  "mode": "chapter",
+  "chapters": [
+    {
+      "title": "第一章　从有序对到和",
+      "units": [
+        {
+          "kind": "lesson",
+          "title": "两次转动，多少种结果？",
+          "file": "lesson.json"
+        }
+      ]
+    }
+  ]
+}

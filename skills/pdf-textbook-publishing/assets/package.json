@@ -1,0 +1,8 @@
+{
+  "name": "textbook-print-dependencies",
+  "private": true,
+  "dependencies": {
+    "katex": "0.16.21",
+    "playwright": "1.62.1"
+  }
+}
