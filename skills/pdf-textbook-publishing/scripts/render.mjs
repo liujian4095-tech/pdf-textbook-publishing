@@ -69,7 +69,18 @@ try {
       else throw Error('Unnumbered reference: '+id)
     }
   },{base:baseURL,chaptersByBlock:blocks.map(b=>b.chapter)})
-  await page.evaluate(loadAssets,{base:baseURL})
+  // Chromium's file-origin fetch behavior differs between native platforms.
+  // Supply local vector text after resolving the same course asset boundary.
+  const imageUrls = await page.locator('img').evaluateAll(images => images.map(img => img.src))
+  const vectors = {}
+  for (const src of new Set(imageUrls)) {
+    const uri = new URL(src)
+    if (uri.protocol !== 'file:' || !uri.pathname.toLowerCase().endsWith('.svg')) continue
+    const file = await fs.realpath(fileURLToPath(uri))
+    if (!inside(project, file)) throw Error('SVG must be inside the course directory')
+    vectors[src] = await fs.readFile(file, 'utf8')
+  }
+  await page.evaluate(loadAssets,{base:baseURL,vectors})
   const info=blocks.map(({html,alignLeft,...b})=>b)
   const layout=await page.evaluate(paginate,{info,chapters,title:book.series||book.title,single})
   if(layout.formulas.length!==formulas.length)throw Error('Some mathematical expressions did not reach the printed pages')

@@ -1,4 +1,4 @@
-export async function loadAssets({base}) {
+export async function loadAssets({base,vectors}) {
     const imgs=[...document.querySelectorAll('img')]
     for(const img of imgs){const src=img.getAttribute('src');if(src&&!/^(?:data:|[a-z]+:\/\/)/i.test(src))img.src=new URL(src,base).href}
     await Promise.all(imgs.map(async(img,index)=>{
@@ -10,7 +10,8 @@ export async function loadAssets({base}) {
         const comma=src.indexOf(',');const bytes=src.slice(comma+1)
         xml=src.slice(0,comma).includes(';base64')?new TextDecoder().decode(Uint8Array.from(atob(bytes),c=>c.charCodeAt(0))):decodeURIComponent(bytes)
       }else{
-        const res=await fetch(src); if(!res.ok&&res.status!==0)throw Error('SVG could not load: '+src);xml=await res.text()
+        if (!Object.hasOwn(vectors, src)) throw Error('Missing local SVG: '+src)
+        xml=vectors[src]
       }
       const svg=new DOMParser().parseFromString(xml,'image/svg+xml').documentElement
       if(svg.localName!=='svg'||svg.querySelector('parsererror'))throw Error('Invalid source SVG at image '+index)
