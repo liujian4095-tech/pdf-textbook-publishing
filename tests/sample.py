@@ -44,11 +44,20 @@ def main():
             (fonts / name).write_bytes(data)
         env = dict(os.environ, BOOK_PYTHON=sys.executable, BOOK_FONT_DIR=str(fonts))
         run("node", skill / "scripts/render.mjs", course / "book.json", course / "proof", cwd=course, env=env)
-        pdf = PdfReader(course / "proof/book.pdf")
-        assert len(pdf.pages) == 2 and pdf.page_labels == ["目录", "1"]
-        assert len(pdf.pages[0]["/Annots"]) == 2 and pdf.outline
-        print("PASS: two sheets, two verified contents links, body folio 1")
+        verify(course / "proof/book.pdf")
+
+
+def verify(path):
+    pdf = PdfReader(path)
+    assert len(pdf.pages) == 2 and pdf.page_labels == ["目录", "1"]
+    links = pdf.pages[0]["/Annots"]
+    assert len(links) == 2 and pdf.outline
+    print("PASS: two sheets, two contents links, body folio 1")
+
 
 
 if __name__ == "__main__":
-    main()
+    if len(sys.argv) == 2:
+        verify(Path(sys.argv[1]))
+    else:
+        main()

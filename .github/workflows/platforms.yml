@@ -25,4 +25,21 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install pypdf==6.21.4
-      - run: python tests/sample.py
+      - if: runner.os != 'Windows'
+        run: python tests/sample.py
+      - name: Install and print with the documented PowerShell commands
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $guide = Get-Content -Raw -Encoding utf8 WINDOWS.md
+          $blocks = [regex]::Matches($guide, '(?s)```powershell\r?\n(.*?)```')
+          if ($blocks.Count -ne 2) { throw 'Expected two PowerShell examples' }
+          # Checkout already provides the exact revision under test.
+          $install = $blocks[0].Groups[1].Value
+          $start = $install.IndexOf('$src =')
+          if ($start -lt 0) { throw 'Missing install commands' }
+          $check = (Resolve-Path 'tests/sample.py').Path
+          . ([scriptblock]::Create($install.Substring($start)))
+          . ([scriptblock]::Create($blocks[1].Groups[1].Value))
+          & $env:BOOK_PYTHON $check (Join-Path $project 'proof-01/book.pdf')
+          if ($LASTEXITCODE -ne 0) { throw 'PDF validation failed' }
