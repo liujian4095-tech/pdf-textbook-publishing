@@ -11,7 +11,7 @@ import {loadAssets} from './load-assets.mjs'
 const [manifest, destination] = process.argv.slice(2)
 if (!manifest || !destination) throw Error('Usage: node render.mjs BOOK.json NEW_OUTPUT_DIRECTORY')
 const project = path.dirname(await fs.realpath(manifest))
-const target = path.resolve(destination)
+const outputPath = path.resolve(destination)
 const here = path.dirname(fileURLToPath(import.meta.url))
 const projectRequire = createRequire(path.join(project, 'package.json'))
 const {chromium} = projectRequire('playwright')
@@ -24,9 +24,10 @@ for(const f of ['SourceHanSansCN-Regular.otf','SourceHanSansCN-Bold.otf']) await
 const css=(await fs.readFile(path.join(here,'../assets/textbook.css'),'utf8')).replaceAll('url("fonts-src/', 'url("'+url(fontDir)+'/')
 const baseURL=url(project) + '/'
 const html='<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src file: data:; style-src file: \'unsafe-inline\'; font-src file: data:; connect-src file:; frame-src \'none\'; object-src \'none\'"><title>'+esc(book.title)+'</title><link rel="stylesheet" href="'+esc(url(path.join(mathDir,'katex.min.css')))+'"><style>'+css+'</style></head><body><div id="measure">'+blocks.map(b=>'<div id="'+esc(b.anchor)+'" class="block '+b.t+(b.alignLeft?' align-left':'')+'" data-k="'+b.k+'">'+b.html+'</div>').join('')+'</div></body></html>'
-await fs.mkdir(path.dirname(target),{recursive:true})
+await fs.mkdir(path.dirname(outputPath),{recursive:true})
 // Exclusive reservation protects existing publications, including concurrent runs.
-await fs.mkdir(target,{mode:0o700})
+await fs.mkdir(outputPath,{mode:0o700})
+const target = await fs.realpath(outputPath)
 const scratch=path.join(target,'measure.html'), printed=path.join(target,'book.html')
 let browser
 try {

@@ -41,6 +41,8 @@ Skill 同时提供编校流程与本地排版程序。排版程序读取课程�
 
 ## 运行环境与已知限制
 
+已在原生 Windows（PowerShell）、macOS 和 Ubuntu Linux 安装并排印同一份公开概率课。三份 PDF 均为两页 A4，两个目录条目都能跳转，正文页码从 1 开始。 [三平台测试记录](https://github.com/liujian4095-tech/pdf-textbook-publishing/actions/runs/47613205763)
+
 需要 Node.js、npm、Python 3、pypdf、Playwright、Chromium 或兼容 Chrome、KaTeX 和指定的思源黑体 CN 静态字型。安装指南给出了依赖版本、字体下载与试排命令。依赖就绪后可在本机用可信稿源离线排版。[安装与故障处理](INSTALL.md)
 
 默认版式与编校规范针对中文 A4 教材。更换浏览器或字体版本可能改变分页，部分 macOS Codex 沙箱会阻止 Chromium 启动。交付前仍需逐页确认公式含义、跨页表格与图中文字。[纸样验收方法](skills/pdf-textbook-publishing/references/proof.md)

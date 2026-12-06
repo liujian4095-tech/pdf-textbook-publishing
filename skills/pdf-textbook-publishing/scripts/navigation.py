@@ -8,7 +8,7 @@ from pypdf.generic import Fit, NameObject
 
 
 def finish(directory):
-    layout = json.loads((directory / "layout.json").read_text())
+    layout = json.loads((directory / "layout.json").read_text(encoding="utf-8"))
     pages, toc = layout["pages"], layout["toc"]
     front = sum(p["bodyPage"] is None for p in pages)
     source = directory / "raw.pdf"

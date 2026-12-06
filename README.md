@@ -44,6 +44,8 @@ The package includes agent instructions and a local renderer. The renderer accep
 
 ## Runtime and limits
 
+The same public chapter was installed and printed on native Windows (PowerShell), macOS and Ubuntu Linux. Each produced two A4 pages with working contents links and body folio 1. [Test results](https://github.com/liujian4095-tech/pdf-textbook-publishing/actions/runs/47613205763)
+
 Install Node.js and npm, Python 3 with pypdf, Playwright with Chromium or compatible Chrome, KaTeX, and the specified Source Han Sans CN OTF fonts. The installation guide includes pinned package versions, font downloads and a first-print check. The renderer runs locally with trusted manuscripts and assets once its dependencies are installed. No hosted rendering account is needed. [Setup and troubleshooting](INSTALL.md)
 
 The default typography and editorial guidance cover Chinese-language A4 textbooks. Browser or font changes can alter pagination. On macOS, a restricted Codex sandbox can prevent Chromium from launching. Check the final PDF for mathematical meaning, table breaks and legibility before handing it to students. [Proofing guide](skills/pdf-textbook-publishing/references/proof.md)

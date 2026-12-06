@@ -20,7 +20,7 @@ Copy-Item -LiteralPath $src -Destination $dest -Recurse -ErrorAction Stop
 Run from the checkout in the same terminal. The commands create a separate project and invoke its Python interpreter directly. Virtual environment activation and execution-policy changes are unnecessary.
 
 ```powershell
-$project = Join-Path $env:TEMP ("Textbook proof " + [guid]::NewGuid())
+$project = Join-Path $env:TEMP ("Textbook 试排 " + [guid]::NewGuid())
 New-Item -ItemType Directory $project | Out-Null
 Copy-Item examples/two-spins/book.json, examples/two-spins/lesson.json, examples/two-spins/outcomes.svg -Destination $project
 Copy-Item (Join-Path $dest 'assets/package.json') $project
@@ -55,10 +55,12 @@ Open `proof-01/book.pdf`. Expect a clickable contents page followed by body page
 
 ## Platform verification · 平台验证
 
-The same two-spin lesson is used on every platform. Native Windows and Linux support remains unverified until a successful corresponding runner job is recorded. macOS uses the same A4 template and typography.
+All three native GitHub-hosted runners installed the skill and printed the same public probability lesson using Playwright Chromium. Each PDF had two A4 sheets, two verified contents destinations, bookmarks, and body folio **1**. [Three-platform run](https://github.com/liujian4095-tech/pdf-textbook-publishing/actions/runs/47613205763)
 
-| Platform | v0.1.1 pre-release check |
+| Platform | Installation and rendering verified |
 | --- | --- |
-| macOS (native, installed Chrome) | Passed. Installed the skill in a temporary path containing spaces and Chinese characters. The public chapter printed two pages with both contents links and body folio 1. |
-| Linux | Native run pending. |
-| Windows | Native run pending. The PowerShell instructions have not yet been executed on a Windows host. |
+| Windows | Native PowerShell, the documented copy and print commands, a fresh Python virtual environment, checked Source Han fonts, and Chromium. No WSL. |
+| macOS | An isolated skill copy and Playwright Chromium on the hosted runner. A separate local test used installed Google Chrome. |
+| Ubuntu Linux | An isolated skill copy, Chromium system libraries, checked Source Han fonts, and Playwright Chromium. |
+
+三套系统均从同一份公开稿源实际生成 PDF，并核验目录目标和正文页码。Windows 使用原生 PowerShell，macOS 另用本机 Chrome 复排。上述结果覆盖本地磁盘、指定字体和示例教材。网络共享路径、其他浏览器及 Linux 发行版尚未实测。
