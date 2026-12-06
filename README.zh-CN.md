@@ -1,5 +1,7 @@
 # 课程教材 PDF 出版规范
 
+Windows 用户请使用 [PowerShell 安装、试排与平台支持说明](WINDOWS.md)。
+
 PDF Textbook Publishing 将已授完或定稿的课程整理为可打印的教材 PDF。讲解顺序、原理推导、公式、插图与例题沿用原稿，让学生在纸面上也能跟上原来的教学思路。
 
 [English](README.md) · [安装与首次试排](INSTALL.md) · [下载示例教材](examples/two-spins/two-spins.pdf)
@@ -23,7 +25,7 @@ PDF Textbook Publishing 将已授完或定稿的课程整理为可打印的教�
 在 macOS 或 Linux 的终端，从希望保存源码的位置执行。已有同名安装时，复制步骤会停止。
 
 ```sh
-git clone --depth 1 --branch v0.1.0 https://github.com/liujian4095-tech/pdf-textbook-publishing.git
+git clone --depth 1 --branch v0.1.1 https://github.com/liujian4095-tech/pdf-textbook-publishing.git
 cd pdf-textbook-publishing
 ( set -eu
   dest="$HOME/.agents/skills/pdf-textbook-publishing"

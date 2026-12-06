@@ -1,6 +1,8 @@
 # 安装和首次试排 · Installation and first print
 
-以下命令适用于 macOS / Linux 的 POSIX shell。从 v0.1.0 源码根目录执行。Get the v0.1.0 checkout with the clone command in the README. Install the skill once per user. Use a new working directory for each course.
+Windows 原生安装与试排见 [PowerShell guide / 平台支持](WINDOWS.md)。
+
+以下命令适用于 macOS / Linux 的 POSIX shell。从 v0.1.1 源码根目录执行。Get the v0.1.1 checkout with the clone command in the README. Install the skill once per user. Use a new working directory for each course.
 
 ## 安装 Skill · Install the skill
 

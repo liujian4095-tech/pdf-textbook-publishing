@@ -1,5 +1,7 @@
 # PDF Textbook Publishing
 
+On Windows, follow the [native PowerShell installation and platform notes](WINDOWS.md).
+
 An AI agent skill for transforming course content into professional, readable, publication-quality PDF textbooks while preserving the original teaching structure, mathematical expressions, illustrations, and learning experience.
 
 [中文说明](README.zh-CN.md) · [Install and render the example](INSTALL.md) · [Download the sample textbook](examples/two-spins/two-spins.pdf)
@@ -23,7 +25,7 @@ The original two-page example asks which sum is more likely after two fair, inde
 On macOS or Linux, run the following from a directory where you want to keep the checkout. The copy step stops if that skill already exists.
 
 ```sh
-git clone --depth 1 --branch v0.1.0 https://github.com/liujian4095-tech/pdf-textbook-publishing.git
+git clone --depth 1 --branch v0.1.1 https://github.com/liujian4095-tech/pdf-textbook-publishing.git
 cd pdf-textbook-publishing
 ( set -eu
   dest="$HOME/.agents/skills/pdf-textbook-publishing"

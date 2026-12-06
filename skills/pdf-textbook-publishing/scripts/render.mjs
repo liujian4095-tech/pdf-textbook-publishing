@@ -79,7 +79,8 @@ try {
   await page.pdf({path:path.join(target,'raw.pdf'),preferCSSPageSize:true,printBackground:true,tagged:true})
   await fs.writeFile(path.join(target,'layout.json'),JSON.stringify({...layout,title:book.title}))
   await fs.writeFile(path.join(target,'formulas.json'),JSON.stringify(formulas))
-  execFileSync(process.env.BOOK_PYTHON||'python3',[path.join(here,'navigation.py'),target],{stdio:'inherit'})
+  const python = process.env.BOOK_PYTHON || (process.platform === 'win32' ? 'python' : 'python3')
+  execFileSync(python,[path.join(here,'navigation.py'),target],{stdio:'inherit'})
   for(const f of [scratch,printed,path.join(target,'raw.pdf')])await fs.unlink(f)
 } catch(error) {
   await fs.rm(target,{recursive:true,force:true})

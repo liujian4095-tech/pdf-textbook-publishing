@@ -3,7 +3,10 @@ import path from 'node:path'
 
 export const esc = s => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const decode = s => s.replaceAll('&quot;','"').replaceAll('&#x27;',"'").replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&amp;','&')
-export const inside = (dir, file) => file===dir || file.startsWith(dir+path.sep)
+export function inside(dir, file) {
+  const relative = path.relative(dir, file)
+  return relative !== '..' && !relative.startsWith('..' + path.sep) && !path.isAbsolute(relative)
+}
 const read = async p => JSON.parse(await fs.readFile(p,'utf8'))
 export async function loadBook(manifest, project, renderMath) {
   const book = await read(manifest)
