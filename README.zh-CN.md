@@ -16,6 +16,10 @@ PDF Textbook Publishing 将已授完或定稿的课程整理为可打印的教�
 - **按知识关系分页。** 用 KaTeX 排公式，把图注与图形、关键推导与符号说明编为同页组。稿源有章末复习时，复习独立起页。
 - **适合中文 A4 阅读。** 白底、近黑正文、深蓝标题，正文顶格，以段距区分段落；表格用浅蓝表头与细线，便于屏幕阅读和灰度打印。
 
+## 为一门课更换配色
+
+默认使用深蓝主题。复制一份 Skill，在副本 `assets/textbook.css` 顶部修改 `--blue`（标题和正文引用）、`--warn`（警示）及 `--tint`（表头底色）。素材自身的配色由原图控制。[自定义示例与试排方式](skills/pdf-textbook-publishing/README.md)
+
 ## 看两页实际成品
 
 原创概率课提出一个问题：四等分转盘独立转动两次，和为 5、和为 7 哪个更常见？第一页目录可以点击。第二张纸从正文第 **1** 页起，以一幅 16 格图、一张频数表和两组算式给出 **1/4** 与 **1/8**。可以直接阅读成品，也可以改动讲稿，用相同模板重排。[目录页预览](docs/previews/contents.png) · [示例 PDF](examples/two-spins/two-spins.pdf) · [完整可编辑稿源](examples/two-spins/)
@@ -25,7 +29,7 @@ PDF Textbook Publishing 将已授完或定稿的课程整理为可打印的教�
 在 macOS 或 Linux 的终端，从希望保存源码的位置执行。已有同名安装时，复制步骤会停止。
 
 ```sh
-git clone --depth 1 --branch v0.1.1 https://github.com/liujian4095-tech/pdf-textbook-publishing.git
+git clone --depth 1 --branch v0.2.0 https://github.com/liujian4095-tech/pdf-textbook-publishing.git
 cd pdf-textbook-publishing
 ( set -eu
   dest="$HOME/.agents/skills/pdf-textbook-publishing"
@@ -41,7 +45,7 @@ Skill 同时提供编校流程与本地排版程序。排版程序读取课程�
 
 ## 运行环境与已知限制
 
-已在原生 Windows（PowerShell）、macOS 和 Ubuntu Linux 安装并排印同一份公开概率课。三份 PDF 均为两页 A4，两个目录条目都能跳转，正文页码从 1 开始。 [三平台测试记录](https://github.com/liujian4095-tech/pdf-textbook-publishing/actions/runs/47613205763)
+v0.1.1 已在原生 Windows（PowerShell）、macOS 和 Ubuntu Linux 安装并排印同一份公开概率课。三份 PDF 均为两页 A4，两个目录条目都能跳转，正文页码从 1 开始。 [三平台测试记录](https://github.com/liujian4095-tech/pdf-textbook-publishing/actions/runs/47613205763)
 
 需要 Node.js、npm、Python 3、pypdf、Playwright、Chromium 或兼容 Chrome、KaTeX 和指定的思源黑体 CN 静态字型。安装指南给出了依赖版本、字体下载与试排命令。依赖就绪后可在本机用可信稿源离线排版。[安装与故障处理](INSTALL.md)
 

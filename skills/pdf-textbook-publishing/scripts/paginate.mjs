@@ -13,24 +13,24 @@ export function paginate({info, chapters, title, single}) {
     const packs=new Map()
     info.forEach((b,k)=>{if(b.pack===undefined||b.pack===null||b.pack===false||b.pack==='')return;const key=b.seq+'/'+String(b.pack);const q=packs.get(key)||[];q.push(k);packs.set(key,q)})
     for(const k of packs.values())glue(k[0],k.at(-1))
-    const heading=new Set(['lesson','section','sub','lead','chapter','reviewtitle','minititle','infoheading','nexttitle','nexttag','parameters','legends'])
+    const heading=new Set(['lesson','section','sub','reviewtitle','minititle'])
     const lastText=nodes.map(el=>el.textContent.trim())
+    // Prefer one page for neighbouring labelled alternatives, while allowing long lists to flow.
+    const startsNumberedItem = lastText.map(text => /^(?:第[一二三四五六七八九十百0-9]+[，、,]|[（(][一二三四五六七八九十0-9]+[）)]|[0-9]+[.)、]\s)/u.test(text))
     for(let k=0;k+1<info.length;k++){
       const current=info[k],next=info[k+1]
       if(current.seq!==next.seq)continue
       // Keep each variable key, unit, or explicit interpretation alongside its expression.
       if(current.t==='eq'){
         if((next.t==='table'&&/^符号/.test(lastText[k+1])) ||
-           next.t==='note' || /^(其中|式中|单位为|这里的|这个线性公式)/.test(lastText[k+1]))
+           next.t==='note' || /^(其中|式中|单位为|这里的)/.test(lastText[k+1]))
           glue(k,k+1)
-        if(next.t==='eq')glue(k,k+1)
       }
       if(current.t==='figure' && (next.t==='ask'||next.t==='minititle'))glue(k,k+1)
     }
     const noBreak=(j,end)=>{
       if(j+1===end)return false
       if(locks.has(j+1)||heading.has(info[j].t)||/[：:]$/.test(lastText[j]))return true
-      if(info[j].t==='figure' && info[j+1].t==='minititle'&&!nodes[j].querySelector('figcaption'))return true
       return false
     }
     const pages=[]
@@ -72,9 +72,9 @@ export function paginate({info, chapters, title, single}) {
             if(here.t==='figure' && later.t==='para')penalty+=95
             if(here.t==='eq' && later.t==='para' && !/[：:]$/.test(lastText[j+1]))penalty+=38
             if(later.t==='figure' && here.t==='para' && /图|如下|抽象|对比|示意/.test(lastText[j]))penalty+=22
-            if(here.t==='para' && later.t==='para' && /^(第一[，、]|一种情况)/.test(lastText[j]) && /^(第二[，、]|另一种情况)/.test(lastText[j+1]))penalty+=36
+            if(here.t==='para' && later.t==='para' && startsNumberedItem[j] && startsNumberedItem[j+1])penalty+=36
             if(here.t==='para' && a<j && heading.has(info[j-1].t) && normal[j]<43)penalty+=3
-            if(later.t==='ask' || later.t==='credit')penalty+=2
+            if(later.t==='ask')penalty+=2
           }
           const gap=Math.max(0,(target-reg)/capacity)
           const waste=Math.max(0,(target-hi)/capacity)
@@ -117,25 +117,33 @@ export function paginate({info, chapters, title, single}) {
     const toc=[]
     if(!single){
       let nav=contents[0].querySelector('nav')
-      const addRow=(anchor,title,physicalPage,style)=>{
-        const bodyPage=physicalPage-1
-        const link=document.createElement('a');link.setAttribute('href','#'+anchor);link.className=style
-        const label=document.createElement('span'),dash=document.createElement('span'),num=document.createElement('span')
-        label.textContent=title;dash.className='toc-line';num.className='toc-folio';num.textContent=bodyPage
-        link.append(label,dash,num);nav.append(link)
-        const flow=nav.parentElement
-        // Leave the approved bottom margin intact on every contents page.
-        if(nav.getBoundingClientRect().bottom > flow.parentElement.getBoundingClientRect().bottom - 15*96/25.4) {
-          nav=newContents().querySelector('nav')
-          nav.append(link)
-          if(nav.parentElement.getBoundingClientRect().top + link.offsetHeight > nav.closest('.sheet').getBoundingClientRect().bottom - 15*96/25.4) throw Error('A contents entry is too tall: '+title)
-        }
-        toc.push({href:'#'+anchor,title,bodyPage,physicalPage,frontPage:contents.length,chapter:style==='toc-chapter'})
+      function contentsRow(anchor, title, physicalPage, chapter, review = false) {
+        const bodyPage = physicalPage - 1
+        const link = document.createElement('a')
+        link.href = '#' + anchor
+        link.className = chapter ? 'toc-chapter' : review ? 'toc-primary toc-review' : 'toc-primary'
+        const label = document.createElement('span'), leader = document.createElement('span'), folio = document.createElement('span')
+        label.textContent = title
+        leader.className = 'toc-line'
+        folio.className = 'toc-folio'
+        folio.textContent = bodyPage
+        link.append(label, leader, folio)
+        return {link, row: {href:'#'+anchor, title, bodyPage, physicalPage, chapter}}
       }
-      for(let j=0;j<info.length;j++){
-        const b=info[j]
-        if(b.chapterAnchor)addRow(b.chapterAnchor,chapters[b.chapter],kToPage.get(b.k),'toc-chapter')
-        if(b.t==='lesson'||b.t==='reviewtitle')addRow(b.anchor,b.navTitle||nodes[j].innerText.trim(),kToPage.get(b.k),b.t==='lesson'?'toc-primary':'toc-primary toc-review')
+      const fits = () => nav.getBoundingClientRect().bottom <= nav.parentElement.getBoundingClientRect().bottom + 0.5
+      for (const block of info.filter(b => b.navTitle)) {
+        const page = kToPage.get(block.k)
+        const entries = []
+        if (block.chapterAnchor) entries.push(contentsRow(block.chapterAnchor, chapters[block.chapter], page, true))
+        entries.push(contentsRow(block.anchor, block.navTitle, page, false, block.t === 'reviewtitle'))
+        const previousRows = nav.childElementCount
+        nav.append(...entries.map(entry => entry.link))
+        if (!fits() && previousRows) {
+          nav = newContents().querySelector('nav')
+          nav.append(...entries.map(entry => entry.link))
+        }
+        if (!fits()) throw Error('Contents heading and its entry exceed one page: ' + block.navTitle)
+        for (const {row} of entries) toc.push({...row, frontPage:contents.length})
       }
       const extra=contents.length-1
       pages.shift()
@@ -158,6 +166,15 @@ export function paginate({info, chapters, title, single}) {
     const formulas=[...document.querySelectorAll('[data-expr]')].map(el=>({n:+el.dataset.expr,page:+el.closest('.sheet').dataset.page,...rects(el.querySelector('.katex')),text:el.innerText}))
     const fail=[]
     for(const el of nodes){const flow=el.parentElement.getBoundingClientRect();const r=el.getBoundingClientRect();if(r.bottom>flow.bottom+.8||r.right>flow.right+.8||r.left<flow.left-.8)fail.push([el.dataset.k,'block-overflow'])}
+    // A centered formula can spill into its neighbour while the table still fits the page.
+    for (const base of document.querySelectorAll('[data-expr] .katex .base')) {
+      const container = base.closest('td,th') || base.closest('.flow')
+      const area = container.getBoundingClientRect()
+      const ink = base.getBoundingClientRect()
+      if (ink.left < area.left - 1 || ink.right > area.right + 1) {
+        fail.push([base.closest('.block').id, 'formula outside its column or page'])
+      }
+    }
     for(const img of document.images){if(!img.complete||!img.naturalWidth)fail.push(['missing image',img.getAttribute('src').slice(0,70)])}
     for(const link of document.querySelectorAll('a[href^="#"]')){
       if(!document.getElementById(decodeURIComponent(link.hash.slice(1))))fail.push(['unresolved link',link.hash])

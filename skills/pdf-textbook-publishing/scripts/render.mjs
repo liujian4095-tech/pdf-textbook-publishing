@@ -23,7 +23,9 @@ const {book,single,chapters,blocks,formulas} = await loadBook(manifest,project,k
 for(const f of ['SourceHanSansCN-Regular.otf','SourceHanSansCN-Bold.otf']) await fs.access(path.join(fontDir,f))
 const css=(await fs.readFile(path.join(here,'../assets/textbook.css'),'utf8')).replaceAll('url("fonts-src/', 'url("'+url(fontDir)+'/')
 const baseURL=url(project) + '/'
-const html='<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src file: data:; style-src file: \'unsafe-inline\'; font-src file: data:; connect-src file:; frame-src \'none\'; object-src \'none\'"><title>'+esc(book.title)+'</title><link rel="stylesheet" href="'+esc(url(path.join(mathDir,'katex.min.css')))+'"><style>'+css+'</style></head><body><div id="measure">'+blocks.map(b=>'<div id="'+esc(b.anchor)+'" class="block '+b.t+(b.alignLeft?' align-left':'')+'" data-k="'+b.k+'">'+b.html+'</div>').join('')+'</div></body></html>'
+const metadata = book.metadata ?? {}
+const language = metadata.language || 'zh-CN'
+const html='<!doctype html><html lang="'+esc(language)+'"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src file: data:; style-src file: \'unsafe-inline\'; font-src file: data:; connect-src file:; frame-src \'none\'; object-src \'none\'"><title>'+esc(book.title)+'</title><link rel="stylesheet" href="'+esc(url(path.join(mathDir,'katex.min.css')))+'"><style>'+css+'</style></head><body><div id="measure">'+blocks.map(b=>'<div id="'+esc(b.anchor)+'" class="block '+b.t+(b.alignLeft?' align-left':'')+'" data-k="'+b.k+'">'+b.html+'</div>').join('')+'</div></body></html>'
 await fs.mkdir(path.dirname(outputPath),{recursive:true})
 // Exclusive reservation protects existing publications, including concurrent runs.
 await fs.mkdir(outputPath,{mode:0o700})
@@ -47,6 +49,8 @@ try {
   await page.goto(url(scratch),{waitUntil:'load'})
   await page.evaluate(({base,chaptersByBlock})=>{
     const holder=document.getElementById('measure')
+    const unrendered = holder.querySelector('[data-tex]')
+    if (unrendered) throw Error('Unrendered TeX at ' + unrendered.closest('[data-k]').id)
     if(holder.querySelector('script,iframe,object,embed,base,link,meta,form'))throw Error('Use passive textbook markup')
     const counters=new Map(), labels=new Map()
     for(const el of holder.querySelectorAll('*')){
@@ -84,12 +88,14 @@ try {
   await page.evaluate(loadAssets,{base:baseURL,vectors})
   const info=blocks.map(({html,alignLeft,...b})=>b)
   const layout=await page.evaluate(paginate,{info,chapters,title:book.series||book.title,single})
-  if(layout.formulas.length!==formulas.length)throw Error('Some mathematical expressions did not reach the printed pages')
+  if (layout.formulas.length !== formulas.length || layout.formulas.some((item, i) => item.n !== i)) {
+    throw Error('The printed mathematical expressions differ from the manuscript sequence')
+  }
   await fs.writeFile(printed,await page.content())
   await page.goto(url(printed),{waitUntil:'load'})
   await page.evaluate(async()=>{await Promise.all([...document.images].map(x=>x.decode()));await document.fonts.ready})
   await page.pdf({path:path.join(target,'raw.pdf'),preferCSSPageSize:true,printBackground:true,tagged:true})
-  await fs.writeFile(path.join(target,'layout.json'),JSON.stringify({...layout,title:book.title}))
+  await fs.writeFile(path.join(target,'layout.json'),JSON.stringify({...layout,title:book.title,metadata,language}))
   await fs.writeFile(path.join(target,'formulas.json'),JSON.stringify(formulas))
   const python = process.env.BOOK_PYTHON || (process.platform === 'win32' ? 'python' : 'python3')
   execFileSync(python,[path.join(here,'navigation.py'),target],{stdio:'inherit'})

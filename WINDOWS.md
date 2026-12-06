@@ -5,7 +5,7 @@ Use a PowerShell terminal with Git, Node.js 24 (including npm) and Python 3. In 
 从希望保存项目的目录执行。已有同名 Skill 时命令停止。新开 Codex 会话后可用 `$pdf-textbook-publishing` 调用。
 
 ```powershell
-git clone --depth 1 --branch v0.1.1 https://github.com/liujian4095-tech/pdf-textbook-publishing.git
+git clone --depth 1 --branch v0.2.0 https://github.com/liujian4095-tech/pdf-textbook-publishing.git
 if ($LASTEXITCODE -ne 0) { throw 'Clone failed' }
 Set-Location pdf-textbook-publishing
 $src = (Resolve-Path 'skills/pdf-textbook-publishing').Path

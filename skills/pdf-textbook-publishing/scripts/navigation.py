@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 from urllib.parse import unquote
 from pypdf import PdfReader, PdfWriter
-from pypdf.generic import Fit, NameObject
+from pypdf.generic import Fit, NameObject, TextStringObject
 
 
 def finish(directory):
@@ -17,7 +17,13 @@ def finish(directory):
         raise ValueError("Printed sheets disagree with the measured layout")
     writer = PdfWriter(str(source), incremental=True)
     writer.root_object.pop("/Outlines", None)
-    writer.add_metadata({"/Title": layout["title"]})
+    metadata = layout.get("metadata", {})
+    fields = {"author": "/Author", "subject": "/Subject", "keywords": "/Keywords"}
+    pdf_metadata = {key: metadata[field] for field, key in fields.items() if field in metadata}
+    pdf_metadata["/Title"] = layout["title"]
+    writer.add_metadata(pdf_metadata)
+    language = layout.get("language", "zh-CN")
+    writer.root_object[NameObject("/Lang")] = TextStringObject(language)
     writer.root_object[NameObject("/PageMode")] = NameObject("/UseOutlines")
     if front:
         for index in range(front):
@@ -43,9 +49,13 @@ def finish(directory):
     target = directory / "book.pdf"
     writer.write(target)
     actual = PdfReader(target)
+    if any(actual.metadata.get(key) != value for key, value in pdf_metadata.items()) or actual.root_object.get("/Lang") != language:
+        raise ValueError("Document metadata was lost during PDF finishing")
     if actual.page_labels[front:] != [str(n) for n in range(1, len(pages) - front + 1)]:
         raise ValueError("Incorrect body page labels")
     names = {unquote(str(key)).lstrip('/#'): dest for key, dest in actual.named_destinations.items()}
+    destinations = {key: item["page"] for key, item in anchors.items()}
+    destinations.update({row["href"][1:]: row["physicalPage"] for row in toc})
     for page_number, (old, page) in enumerate(zip(reader.pages, actual.pages), start=1):
         if old.get_contents().get_data() != page.get_contents().get_data():
             raise ValueError("Navigation altered the printed page")
@@ -58,6 +68,8 @@ def finish(directory):
                 key = unquote(str(dest)).lstrip('/#')
                 if key not in names:
                     raise ValueError(f"Unresolved printed link {key}")
+                if key in destinations and actual.get_destination_page_number(names[key]) + 1 != destinations[key]:
+                    raise ValueError(f"Printed link {key} lands on the wrong page")
                 links.add(key)
         for row in (r for r in toc if r["frontPage"] == page_number):
             key = row["href"][1:]

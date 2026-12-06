@@ -16,6 +16,10 @@ A lesson often depends on the order in which a diagram, assumption and worked ex
 - Set mathematical expressions with KaTeX. Keep captions with figures and group a derivation with its definitions. A chapter review starts on its own page when the manuscript includes one.
 - Print in Chinese on A4 using Source Han Sans, flush-left paragraph openings and restrained blue headings. The table design and figure labels also support grayscale reading.
 
+## Course colors
+
+The default print theme uses deep blue headings. To customize one course, copy the skill and edit the three color variables at the top of `assets/textbook.css`. Set `--blue` for headings and in-text references, `--warn` for emphasis, and `--tint` for table headers. Artwork keeps its own colors. [Example palette and instructions](skills/pdf-textbook-publishing/README.md)
+
 ## Read the result
 
 The original two-page example asks which sum is more likely after two fair, independent four-way spins. The first sheet has a clickable chapter and lesson entry. The second is numbered **1** and shows how the 16 ordered pairs lead to probabilities of **1/4** and **1/8**. Follow the figure reference or edit the supplied manuscript and render your own copy. [Contents preview](docs/previews/contents.png) · [PDF](examples/two-spins/two-spins.pdf) · [Editable source and vector illustration](examples/two-spins/)
@@ -25,7 +29,7 @@ The original two-page example asks which sum is more likely after two fair, inde
 On macOS or Linux, run the following from a directory where you want to keep the checkout. The copy step stops if that skill already exists.
 
 ```sh
-git clone --depth 1 --branch v0.1.1 https://github.com/liujian4095-tech/pdf-textbook-publishing.git
+git clone --depth 1 --branch v0.2.0 https://github.com/liujian4095-tech/pdf-textbook-publishing.git
 cd pdf-textbook-publishing
 ( set -eu
   dest="$HOME/.agents/skills/pdf-textbook-publishing"
@@ -44,7 +48,7 @@ The package includes agent instructions and a local renderer. The renderer accep
 
 ## Runtime and limits
 
-The same public chapter was installed and printed on native Windows (PowerShell), macOS and Ubuntu Linux. Each produced two A4 pages with working contents links and body folio 1. [Test results](https://github.com/liujian4095-tech/pdf-textbook-publishing/actions/runs/47613205763)
+In v0.1.1, the same public chapter was installed and printed on native Windows (PowerShell), macOS and Ubuntu Linux. Each produced two A4 pages with working contents links and body folio 1. [Test results](https://github.com/liujian4095-tech/pdf-textbook-publishing/actions/runs/47613205763)
 
 Install Node.js and npm, Python 3 with pypdf, Playwright with Chromium or compatible Chrome, KaTeX, and the specified Source Han Sans CN OTF fonts. The installation guide includes pinned package versions, font downloads and a first-print check. The renderer runs locally with trusted manuscripts and assets once its dependencies are installed. No hosted rendering account is needed. [Setup and troubleshooting](INSTALL.md)
 
